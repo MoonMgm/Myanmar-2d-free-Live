@@ -108,15 +108,22 @@
     font-family:'Noto Serif Myanmar',serif; font-size:13px; font-weight:700;
     padding:11px 14px; border-bottom:1px solid var(--line); background:#f1ebdb;
   }
-  .row{display:flex; align-items:center; gap:12px; padding:12px 14px; border-bottom:1px dashed var(--line)}
+  .row{display:flex; align-items:center; gap:10px; padding:11px 14px; border-bottom:1px dashed var(--line); flex-wrap:wrap}
   .row:last-child{border-bottom:none}
-  .row .time{font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; width:74px; color:var(--ink2)}
+  .row .time{font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; width:52px; color:var(--ink2)}
   .row .num{
     font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:600;
-    color:var(--stamp); min-width:52px; font-variant-numeric:tabular-nums;
+    color:var(--stamp); min-width:46px; font-variant-numeric:tabular-nums;
   }
   .row .num.empty{color:#c9c0aa}
-  .row .src{font-size:9.5px; color:var(--muted); margin-left:auto; text-align:right; font-family:'IBM Plex Mono',monospace}
+  .row .sv{display:flex; flex-direction:column; gap:2px; margin-left:auto; text-align:right; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--ink2); line-height:1.5}
+  .row .sv .k{color:var(--muted); font-size:9px; letter-spacing:.08em}
+  .row .sv b{font-weight:600; color:var(--ink)}
+  .row .sv b.empty{color:#c9c0aa}
+  .row .src{font-size:9px; color:var(--muted); width:100%; text-align:right; font-family:'IBM Plex Mono',monospace}
+  .row .src:empty{display:none}
+  .closed-note{font-size:10.5px; color:var(--gold); text-align:center; padding:8px 14px; border-top:1px dashed var(--line); background:#fbf6e6; display:none}
+  .closed-note.show{display:block}
 
   /* ---- prose ---- */
   .prose{font-size:12px; line-height:1.95; color:var(--ink2)}
@@ -160,17 +167,18 @@
   <div class="bar">
     <p id="status-text">ချိတ်ဆက်နေသည်…</p>
     <div class="btns">
-      <button id="refresh-btn" type="button">ပြန်ရယူ</button>
-      <button id="auto-btn" type="button" class="on">အလို: ဖွင့်</button>
+      <button id="refresh-btn" type="button">Refresh</button>
+      <button id="auto-btn" type="button" class="on">Auto: ON</button>
     </div>
   </div>
 
   <section class="ledger">
     <h2>ယနေ့ အကြိမ်များ</h2>
-    <div class="row"><span class="time">11:00</span><span id="s-1100" class="num empty">--</span><span id="src-1100" class="src"></span></div>
-    <div class="row"><span class="time">12:01</span><span id="s-1201" class="num empty">--</span><span id="src-1201" class="src"></span></div>
-    <div class="row"><span class="time">15:00</span><span id="s-1500" class="num empty">--</span><span id="src-1500" class="src"></span></div>
-    <div class="row"><span class="time">16:30</span><span id="s-1630" class="num empty">--</span><span id="src-1630" class="src"></span></div>
+    <div class="row"><span class="time">11:00</span><span id="s-1100" class="num empty">--</span><span class="sv"><span><span class="k">SET</span> <b id="set-1100" class="empty">--</b></span><span><span class="k">VALUE</span> <b id="val-1100" class="empty">--</b></span></span><span id="src-1100" class="src"></span></div>
+    <div class="row"><span class="time">12:01</span><span id="s-1201" class="num empty">--</span><span class="sv"><span><span class="k">SET</span> <b id="set-1201" class="empty">--</b></span><span><span class="k">VALUE</span> <b id="val-1201" class="empty">--</b></span></span><span id="src-1201" class="src"></span></div>
+    <div class="row"><span class="time">15:00</span><span id="s-1500" class="num empty">--</span><span class="sv"><span><span class="k">SET</span> <b id="set-1500" class="empty">--</b></span><span><span class="k">VALUE</span> <b id="val-1500" class="empty">--</b></span></span><span id="src-1500" class="src"></span></div>
+    <div class="row"><span class="time">16:30</span><span id="s-1630" class="num empty">--</span><span class="sv"><span><span class="k">SET</span> <b id="set-1630" class="empty">--</b></span><span><span class="k">VALUE</span> <b id="val-1630" class="empty">--</b></span></span><span id="src-1630" class="src"></span></div>
+    <p id="closed-note" class="closed-note"></p>
   </section>
 
   <hr class="rule" />
@@ -196,11 +204,11 @@
     </details>
     <details>
       <summary>ဂဏန်းတွေ ဘယ်အချိန်မှာ အသစ်ဖြစ်မလဲ?</summary>
-      <p>စာမျက်နှာဖွင့်ထားစဉ် ငါးစက္ကန့်တစ်ကြိမ် အလိုအလျောက် ပြန်ရယူပါတယ်။ “ပြန်ရယူ” ခလုတ်နဲ့လည်း ကိုယ်တိုင် ရယူနိုင်ပါတယ်။</p>
+      <p>စာမျက်နှာဖွင့်ထားစဉ် ငါးစက္ကန့်တစ်ကြိမ် အလိုအလျောက် ပြန်ရယူပါတယ်။ “Refresh” ခလုတ်နဲ့လည်း ကိုယ်တိုင် ရယူနိုင်ပါတယ်။ “Auto: ON / OFF” ခလုတ်က အလိုအလျောက် ရယူမှုကို ဖွင့်/ပိတ်ပေးပါတယ်။</p>
     </details>
     <details>
       <summary>ပိတ်ရက်များတွင် ဘာပြသမလဲ?</summary>
-      <p>စျေးကွက်ပိတ်ရက်ဖြစ်ပါက ပိတ်ရက်အမည်ကို ပြပြီး ဂဏန်းနေရာများမှာ “--” လို့ပဲ ပြထားပါတယ်။</p>
+      <p>စျေးကွက်ပိတ်ရက်ဖြစ်ပါက ပိတ်ရက်အမည်ကို ပြပြီး နောက်ဆုံးတင်ထားသော ဂဏန်းများကို ဆက်လက်ပြသထားပါတယ်။ ဂဏန်းများကို ဖုန်းထဲမှာ သိမ်းထားတာမို့ နောက်တစ်ခါ ပြန်ဖွင့်လည်း နောက်ဆုံးဂဏန်းများ ချက်ချင်းပေါ်ပါတယ်။</p>
     </details>
   </section>
 
@@ -224,11 +232,26 @@
   var inFlight = false;
 
   var ROUNDS = [
-    { id: 's-1100', src: 'src-1100', label: '11:00' },
-    { id: 's-1201', src: 'src-1201', label: '12:01' },
-    { id: 's-1500', src: 'src-1500', label: '15:00' },
-    { id: 's-1630', src: 'src-1630', label: '16:30' }
+    { id: 's-1100', src: 'src-1100', set: 'set-1100', val: 'val-1100', label: '11:00' },
+    { id: 's-1201', src: 'src-1201', set: 'set-1201', val: 'val-1201', label: '12:01' },
+    { id: 's-1500', src: 'src-1500', set: 'set-1500', val: 'val-1500', label: '15:00' },
+    { id: 's-1630', src: 'src-1630', set: 'set-1630', val: 'val-1630', label: '16:30' }
   ];
+
+  var CACHE_KEY = 'moonmgm_2d_last';
+
+  function saveCache(data) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ data: data, savedAt: Date.now() })); } catch (e) {}
+  }
+
+  function readCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      return (obj && obj.data) ? obj.data : null;
+    } catch (e) { return null; }
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -249,15 +272,25 @@
     el.className = cls || '';
   }
 
-  function setRound(round, value, sourceTime) {
+  function setRound(round, value, sourceTime, setStr, valStr) {
     var vEl = $(round.id);
     var sEl = $(round.src);
+    var setEl = $(round.set);
+    var valEl = $(round.val);
     if (hasValue(value)) {
       vEl.textContent = String(value);
       vEl.className = 'num';
     } else {
       vEl.textContent = '--';
       vEl.className = 'num empty';
+    }
+    if (setEl) {
+      setEl.textContent = hasValue(setStr) ? String(setStr) : '--';
+      setEl.className = hasValue(setStr) ? '' : 'empty';
+    }
+    if (valEl) {
+      valEl.textContent = hasValue(valStr) ? String(valStr) : '--';
+      valEl.className = hasValue(valStr) ? '' : 'empty';
     }
     sEl.textContent = sourceTime ? sourceTime : '';
   }
@@ -293,17 +326,21 @@
       if (match) {
         var val = hasValue(match.set) ? lastTwo(match.set) : null;
         if (!val && hasValue(match.twod)) val = match.twod;
-        setRound(round, val, match.open_time || '');
+        setRound(round, val, match.open_time || '', match.set, match.value);
       } else {
-        setRound(round, null, '');
+        setRound(round, null, '', null, null);
       }
     });
 
     var holiday = data && data.holiday;
+    var note = $('closed-note');
     if (holiday && String(holiday.status) === '1') {
-      setStatus('ပိတ်ရက် — ' + (holiday.name || 'စျေးကွက်ပိတ်ရက်'), 'warn');
+      setStatus('စျေးကွက်ပိတ်ရက် — ' + (holiday.name || 'ပိတ်ရက်'), 'warn');
+      note.textContent = 'စျေးကွက်ပိတ်ရက်ဖြစ်သော်လည်း နောက်ဆုံးတင်ထားသော ဂဏန်းများကို ဆက်လက်ပြသထားပါသည်။';
+      note.className = 'closed-note show';
     } else {
       setStatus('ချိတ်ဆက်ပြီး', 'ok');
+      note.className = 'closed-note';
     }
   }
 
@@ -313,7 +350,8 @@
     $('live-set').textContent = '--';
     $('live-val').textContent = '--';
     $('updated-at').textContent = 'နောက်ဆုံးရယူချိန် —';
-    ROUNDS.forEach(function (r) { setRound(r, null, ''); });
+    ROUNDS.forEach(function (r) { setRound(r, null, '', null, null); });
+    $('closed-note').className = 'closed-note';
   }
 
   function loadLive() {
@@ -335,10 +373,16 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       })
-      .then(function (data) { render(data); })
+      .then(function (data) { saveCache(data); render(data); })
       .catch(function (err) {
-        clearAll();
-        setStatus('ချိတ်ဆက်မရပါ — ' + (err && err.message ? err.message : 'ကွန်ရက်ပြဿနာ'), 'err');
+        var cached = readCache();
+        if (cached) {
+          render(cached);
+          setStatus('ချိတ်ဆက်မရပါ — နောက်ဆုံးသိမ်းထားသော ဂဏန်းများ (' + (err && err.message ? err.message : 'ကွန်ရက်ပြဿနာ') + ')', 'err');
+        } else {
+          clearAll();
+          setStatus('ချိတ်ဆက်မရပါ — ' + (err && err.message ? err.message : 'ကွန်ရက်ပြဿနာ'), 'err');
+        }
       })
       .then(function () {
         if (timeoutId) clearTimeout(timeoutId);
@@ -356,10 +400,13 @@
   $('auto-btn').addEventListener('click', function () {
     autoRefresh = !autoRefresh;
     var btn = $('auto-btn');
-    btn.textContent = autoRefresh ? 'အလို: ဖွင့်' : 'အလို: ပိတ်';
+    btn.textContent = autoRefresh ? 'Auto: ON' : 'Auto: OFF';
     btn.className = autoRefresh ? 'on' : 'off';
     setupTimer();
   });
+
+  var cachedOnLoad = readCache();
+  if (cachedOnLoad) render(cachedOnLoad);
 
   loadLive();
   setupTimer();
