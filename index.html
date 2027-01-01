@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Myanmar 2D Live — MoonMgm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Montserrat', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    .glow-cyan {
+      text-shadow: 0 0 28px rgba(34, 211, 238, 0.55);
+    }
+    .glow-gold {
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-between px-4 py-6">
+  <main class="w-full max-w-md space-y-5">
+    <header class="flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-extrabold tracking-tight text-white">Myanmar 2D Live</h1>
+        <p id="status-text" class="text-xs text-cyan-400">Connecting to live feed...</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="refresh-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">
+          Refresh
+        </button>
+        <button id="auto-btn" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-semibold border border-cyan-500/40">
+          Auto: ON
+        </button>
+      </div>
+    </header>
+
+    <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 text-center shadow-xl">
+      <p class="text-xs uppercase tracking-widest text-slate-400">Live 2D</p>
+      <div id="live-2d" class="text-7xl font-extrabold text-cyan-300 glow-cyan my-2">--</div>
+      <div class="flex justify-center gap-4 text-xs text-slate-300">
+        <span>SET: <strong id="live-set">--</strong></span>
+        <span>Value: <strong id="live-val">--</strong></span>
+      </div>
+      <p id="updated-at" class="text-[11px] text-slate-500 mt-3">Updated: --</p>
+    </section>
+
+    <section class="grid grid-cols-2 gap-3">
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 text-center">
+        <p class="text-xs text-slate-400">9:30 AM</p>
+        <p id="s-0930" class="text-3xl font-extrabold text-amber-300 glow-gold mt-1">--</p>
+      </div>
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 text-center">
+        <p class="text-xs text-slate-400">12:01 PM</p>
+        <p id="s-1201" class="text-3xl font-extrabold text-amber-300 glow-gold mt-1">--</p>
+      </div>
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 text-center">
+        <p class="text-xs text-slate-400">2:00 PM</p>
+        <p id="s-1400" class="text-3xl font-extrabold text-amber-300 glow-gold mt-1">--</p>
+      </div>
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 text-center">
+        <p class="text-xs text-slate-400">4:30 PM</p>
+        <p id="s-1630" class="text-3xl font-extrabold text-amber-300 glow-gold mt-1">--</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 mt-6 space-y-1">
+    <p>&copy; 2027 MoonMgm &mdash; Myanmar 2D Board. UI &amp; Code by MoonMgm.</p>
+    <p>Market data is from third-party API; external feed data is not copyrighted by MoonMgm.</p>
+  </footer>
+
+  <script>
+    const API_URL = 'https://api.thaistock2d.com/live';
+    let autoRefresh = true;
+    let timer = null;
+
+    const fallbackData = {
+      live: { twod: '48', set: '1,382.40', value: '38,910.25', time: 'Demo / Offline' },
+      result: [
+        { open_time: '09:30:00', twod: '19' },
+        { open_time: '12:01:00', twod: '74' },
+        { open_time: '14:00:00', twod: '35' },
+        { open_time: '16:30:00', twod: '48' }
+      ]
+    };
+
+    function render(data) {
+      const live = data?.live || fallbackData.live;
+      document.getElementById('live-2d').textContent = live.twod || '--';
+      document.getElementById('live-set').textContent = live.set || '--';
+      document.getElementById('live-val').textContent = live.value || '--';
+      document.getElementById('updated-at').textContent = 'Updated: ' + (live.time || new Date().toLocaleTimeString());
+
+      const map = { 's-0930': '--', 's-1201': '--', 's-1400': '--', 's-1630': '--' };
+      const results = Array.isArray(data?.result) ? data.result : fallbackData.result;
+      results.forEach((item) => {
+        const t = item.open_time || '';
+        if (t.startsWith('09:30')) map['s-0930'] = item.twod || '--';
+        if (t.startsWith('12:01')) map['s-1201'] = item.twod || '--';
+        if (t.startsWith('14:00')) map['s-1400'] = item.twod || '--';
+        if (t.startsWith('16:30')) map['s-1630'] = item.twod || '--';
+      });
+      Object.entries(map).forEach(([id, val]) => {
+        document.getElementById(id).textContent = val;
+      });
+    }
+
+    async function loadLive() {
+      const statusEl = document.getElementById('status-text');
+      try {
+        const res = await fetch(API_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        render(data);
+        statusEl.textContent = 'Live connected';
+        statusEl.className = 'text-xs text-emerald-400';
+      } catch (err) {
+        render(fallbackData);
+        statusEl.textContent = 'Fallback / CORS mode';
+        statusEl.className = 'text-xs text-amber-400';
+      }
+    }
+
+    document.getElementById('refresh-btn').addEventListener('click', loadLive);
+    document.getElementById('auto-btn').addEventListener('click', (e) => {
+      autoRefresh = !autoRefresh;
+      e.target.textContent = autoRefresh ? 'Auto: ON' : 'Auto: OFF';
+      setupTimer();
+    });
+
+    function setupTimer() {
+      if (timer) clearInterval(timer);
+      if (autoRefresh) timer = setInterval(loadLive, 5000);
+    }
+
+    loadLive();
+    setupTimer();
+  </script>
+</body>
+</html>
