@@ -1,150 +1,273 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="my">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Myanmar 2D Live — MoonMgm</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Montserrat', 'sans-serif'] }
-        }
-      }
-    };
-  </script>
-  <style>
-    .glow-cyan {
-      text-shadow: 0 0 28px rgba(34, 211, 238, 0.55);
-    }
-    .glow-gold {
-      text-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Myanmar 2D Live — MoonMgm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#070b14; --panel:#0e1626; --panel2:#111c30; --line:#1e2b45;
+    --text:#e6edf7; --muted:#8b9bb4; --cyan:#22d3ee; --gold:#facc15;
+    --green:#34d399; --amber:#fbbf24; --red:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Montserrat','Noto Sans Myanmar',system-ui,sans-serif;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:20px 16px 28px; gap:18px;
+  }
+  main{width:100%; max-width:440px; display:flex; flex-direction:column; gap:16px}
+  header{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+  h1{font-size:20px; font-weight:800; letter-spacing:-.02em; color:#fff}
+  .sub{font-size:11px; margin-top:3px; color:var(--cyan); font-weight:600}
+  .sub.ok{color:var(--green)} .sub.warn{color:var(--amber)} .sub.err{color:var(--red)}
+  .btns{display:flex; gap:8px; flex-shrink:0}
+  button{
+    font-family:inherit; font-size:11px; font-weight:700; cursor:pointer;
+    padding:7px 11px; border-radius:9px; border:1px solid var(--line);
+    background:#16233a; color:var(--text); transition:background .15s,border-color .15s;
+  }
+  button:hover{background:#1d2e4a}
+  button:active{transform:translateY(1px)}
+  #auto-btn.on{background:rgba(34,211,238,.16); border-color:rgba(34,211,238,.5); color:#7ee7f7}
+  #auto-btn.off{background:#16233a; border-color:var(--line); color:var(--muted)}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px;
+    padding:22px 18px; text-align:center;
+  }
+  .label{font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); font-weight:700}
+  #live-2d{
+    font-size:76px; line-height:1.05; font-weight:800; color:var(--cyan);
+    text-shadow:0 0 30px rgba(34,211,238,.45); margin:6px 0 10px;
+    font-variant-numeric:tabular-nums; letter-spacing:.02em;
+  }
+  .meta{display:flex; justify-content:center; gap:18px; flex-wrap:wrap; font-size:11px; color:var(--muted)}
+  .meta strong{color:var(--text); font-weight:700}
+  .stamp{font-size:10px; color:#5f7089; margin-top:10px}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .slot{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:14px 10px; text-align:center;
+  }
+  .slot .t{font-size:11px; color:var(--muted); font-weight:700}
+  .slot .v{
+    font-size:32px; font-weight:800; color:var(--gold); margin-top:4px;
+    text-shadow:0 0 16px rgba(250,204,21,.35); font-variant-numeric:tabular-nums;
+  }
+  .slot .v.empty{color:#3d4c66; text-shadow:none}
+  .slot .src{font-size:9px; color:#5f7089; margin-top:3px; min-height:12px}
+  .note{
+    font-size:10px; color:#5f7089; line-height:1.6; text-align:center;
+    border-top:1px solid var(--line); padding-top:12px;
+  }
+  footer{font-size:10px; color:#4d5c74; text-align:center; line-height:1.7; max-width:440px}
+  @media (max-width:360px){ #live-2d{font-size:62px} .slot .v{font-size:27px} }
+</style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-between px-4 py-6">
-  <main class="w-full max-w-md space-y-5">
-    <header class="flex items-center justify-between">
-      <div>
-        <h1 class="text-xl font-extrabold tracking-tight text-white">Myanmar 2D Live</h1>
-        <p id="status-text" class="text-xs text-cyan-400">Connecting to live feed...</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="refresh-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">
-          Refresh
-        </button>
-        <button id="auto-btn" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-semibold border border-cyan-500/40">
-          Auto: ON
-        </button>
-      </div>
-    </header>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Myanmar 2D Live</h1>
+      <p id="status-text" class="sub">ချိတ်ဆက်နေသည်...</p>
+    </div>
+    <div class="btns">
+      <button id="refresh-btn" type="button">Refresh</button>
+      <button id="auto-btn" type="button" class="on">Auto: ON</button>
+    </div>
+  </header>
 
-    <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 text-center shadow-xl">
-      <p class="text-xs uppercase tracking-widest text-slate-400">Live 2D</p>
-      <div id="live-2d" class="text-7xl font-extrabold text-cyan-300 glow-cyan my-2">--</div>
-      <div class="flex justify-center gap-4 text-xs text-slate-300">
-        <span>SET: <strong id="live-set">--</strong></span>
-        <span>Value: <strong id="live-val">--</strong></span>
-      </div>
-      <p id="updated-at" class="text-[11px] text-slate-500 mt-3">Updated: --</p>
-    </section>
+  <section class="card">
+    <p class="label">Live 2D</p>
+    <div id="live-2d">--</div>
+    <div class="meta">
+      <span>SET: <strong id="live-set">--</strong></span>
+      <span>Value: <strong id="live-val">--</strong></span>
+    </div>
+    <p id="updated-at" class="stamp">Updated: --</p>
+  </section>
 
-    <section class="grid grid-cols-2 gap-3">
-      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 text-center">
-        <p class="text-xs text-slate-400">9:30 AM</p>
-        <p id="s-0930" class="text-3xl font-extrabold text-amber-300 glow-gold mt-1">--</p>
-      </div>
-      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 text-center">
-        <p class="text-xs text-slate-400">12:01 PM</p>
-        <p id="s-1201" class="text-3xl font-extrabold text-amber-300 glow-gold mt-1">--</p>
-      </div>
-      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 text-center">
-        <p class="text-xs text-slate-400">2:00 PM</p>
-        <p id="s-1400" class="text-3xl font-extrabold text-amber-300 glow-gold mt-1">--</p>
-      </div>
-      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 text-center">
-        <p class="text-xs text-slate-400">4:30 PM</p>
-        <p id="s-1630" class="text-3xl font-extrabold text-amber-300 glow-gold mt-1">--</p>
-      </div>
-    </section>
-  </main>
+  <section class="grid">
+    <div class="slot"><p class="t">9:30 AM</p><p id="s-0930" class="v empty">--</p><p id="src-0930" class="src"></p></div>
+    <div class="slot"><p class="t">12:01 PM</p><p id="s-1201" class="v empty">--</p><p id="src-1201" class="src"></p></div>
+    <div class="slot"><p class="t">2:00 PM</p><p id="s-1400" class="v empty">--</p><p id="src-1400" class="src"></p></div>
+    <div class="slot"><p class="t">4:30 PM</p><p id="s-1630" class="v empty">--</p><p id="src-1630" class="src"></p></div>
+  </section>
 
-  <footer class="text-center text-xs text-slate-400 mt-6 space-y-1">
-    <p>&copy; 2027 MoonMgm &mdash; Myanmar 2D Board. UI &amp; Code by MoonMgm.</p>
-    <p>Market data is from third-party API; external feed data is not copyrighted by MoonMgm.</p>
-  </footer>
+  <p class="note">
+    2D ဂဏန်းသည် SET Index ဈေးနှုန်း၏ နောက်ဆုံးဂဏန်း ၂ လုံးမှ တွက်ထုတ်ထားသည်။<br />
+    ရလဒ်များသည် ထိုင်းစတော့ဈေးကွက် ဖွင့်ချိန်များအလိုက် ထုတ်ပြထားသည်။
+  </p>
+</main>
 
-  <script>
-    const API_URL = 'https://api.thaistock2d.com/live';
-    let autoRefresh = true;
-    let timer = null;
+<footer>
+  <p>&copy; 2027 MoonMgm &mdash; Myanmar 2D Board. UI &amp; Code by MoonMgm.</p>
+  <p>Market data is from third-party API; external feed data is not copyrighted by MoonMgm.</p>
+</footer>
 
-    const fallbackData = {
-      live: { twod: '48', set: '1,382.40', value: '38,910.25', time: 'Demo / Offline' },
-      result: [
-        { open_time: '09:30:00', twod: '19' },
-        { open_time: '12:01:00', twod: '74' },
-        { open_time: '14:00:00', twod: '35' },
-        { open_time: '16:30:00', twod: '48' }
-      ]
-    };
+<script>
+(function () {
+  'use strict';
 
-    function render(data) {
-      const live = data?.live || fallbackData.live;
-      document.getElementById('live-2d').textContent = live.twod || '--';
-      document.getElementById('live-set').textContent = live.set || '--';
-      document.getElementById('live-val').textContent = live.value || '--';
-      document.getElementById('updated-at').textContent = 'Updated: ' + (live.time || new Date().toLocaleTimeString());
+  var API_URL = 'https://api.thaistock2d.com/live';
+  var REFRESH_MS = 5000;
+  var TIMEOUT_MS = 12000;
 
-      const map = { 's-0930': '--', 's-1201': '--', 's-1400': '--', 's-1630': '--' };
-      const results = Array.isArray(data?.result) ? data.result : fallbackData.result;
-      results.forEach((item) => {
-        const t = item.open_time || '';
-        if (t.startsWith('09:30')) map['s-0930'] = item.twod || '--';
-        if (t.startsWith('12:01')) map['s-1201'] = item.twod || '--';
-        if (t.startsWith('14:00')) map['s-1400'] = item.twod || '--';
-        if (t.startsWith('16:30')) map['s-1630'] = item.twod || '--';
-      });
-      Object.entries(map).forEach(([id, val]) => {
-        document.getElementById(id).textContent = val;
-      });
+  var autoRefresh = true;
+  var timer = null;
+  var inFlight = false;
+
+  var SLOTS = [
+    { id: 's-0930', src: 'src-0930', label: '09:30' },
+    { id: 's-1201', src: 'src-1201', label: '12:01' },
+    { id: 's-1400', src: 'src-1400', label: '14:00' },
+    { id: 's-1630', src: 'src-1630', label: '16:30' }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+
+  /* SET Index ဈေးနှုန်းမှ နောက်ဆုံးဂဏန်း ၂ လုံးကို 2D အဖြစ် ထုတ်သည် */
+  function twoDigitsFromSet(setStr) {
+    if (setStr === null || setStr === undefined) return null;
+    var digits = String(setStr).replace(/[^0-9]/g, '');
+    if (digits.length < 2) return null;
+    return digits.slice(-2);
+  }
+
+  function isRealValue(v) {
+    return v !== null && v !== undefined && String(v).trim() !== '' && String(v).trim() !== '--';
+  }
+
+  function setStatus(text, cls) {
+    var el = $('status-text');
+    el.textContent = text;
+    el.className = 'sub' + (cls ? ' ' + cls : '');
+  }
+
+  function setSlot(slot, value, sourceTime) {
+    var vEl = $(slot.id);
+    var sEl = $(slot.src);
+    if (isRealValue(value)) {
+      vEl.textContent = String(value);
+      vEl.className = 'v';
+      sEl.textContent = sourceTime ? 'API: ' + sourceTime : '';
+    } else {
+      vEl.textContent = '--';
+      vEl.className = 'v empty';
+      sEl.textContent = sourceTime ? 'API: ' + sourceTime : '';
+    }
+  }
+
+  function render(data) {
+    var live = (data && data.live) || {};
+    var setStr = isRealValue(live.set) ? live.set : null;
+
+    /* Live 2D — SET Index ရဲ့ နောက်ဆုံးဂဏန်း ၂ လုံးမှ တွက်သည် */
+    var computed = twoDigitsFromSet(setStr);
+    var liveEl = $('live-2d');
+    if (computed) {
+      liveEl.textContent = computed;
+    } else {
+      liveEl.textContent = '--';
     }
 
-    async function loadLive() {
-      const statusEl = document.getElementById('status-text');
-      try {
-        const res = await fetch(API_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        render(data);
-        statusEl.textContent = 'Live connected';
-        statusEl.className = 'text-xs text-emerald-400';
-      } catch (err) {
-        render(fallbackData);
-        statusEl.textContent = 'Fallback / CORS mode';
-        statusEl.className = 'text-xs text-amber-400';
+    $('live-set').textContent = setStr || '--';
+    $('live-val').textContent = isRealValue(live.value) ? live.value : '--';
+
+    var stamp = live.time || data.server_time || '';
+    $('updated-at').textContent = 'Updated: ' + (stamp || new Date().toLocaleTimeString('en-GB'));
+
+    /* ရလဒ် ၄ ခု — API က open_time အလိုက် ပေးထားသည်။
+       တူညီသော အချိန်ကို ရှာမရလျှင် အစဉ်လိုက် (index) ဖြင့် ဖြည့်သည်။ */
+    var results = (data && Array.isArray(data.result)) ? data.result : [];
+
+    SLOTS.forEach(function (slot, idx) {
+      var match = null;
+      for (var i = 0; i < results.length; i++) {
+        var t = String(results[i].open_time || '');
+        if (t.indexOf(slot.label) === 0) { match = results[i]; break; }
       }
-    }
-
-    document.getElementById('refresh-btn').addEventListener('click', loadLive);
-    document.getElementById('auto-btn').addEventListener('click', (e) => {
-      autoRefresh = !autoRefresh;
-      e.target.textContent = autoRefresh ? 'Auto: ON' : 'Auto: OFF';
-      setupTimer();
+      if (match) {
+        /* SET Index ရဲ့ နောက်ဆုံးဂဏန်း ၂ လုံးမှ တွက်သည်; မရလျှင် API twod ကို သုံးသည် */
+        var val = isRealValue(match.set) ? twoDigitsFromSet(match.set) : null;
+        if (!val && isRealValue(match.twod)) val = match.twod;
+        setSlot(slot, val, match.open_time || '');
+      } else {
+        setSlot(slot, null, '');
+      }
     });
 
-    function setupTimer() {
-      if (timer) clearInterval(timer);
-      if (autoRefresh) timer = setInterval(loadLive, 5000);
+    var holiday = data && data.holiday;
+    if (holiday && String(holiday.status) === '1') {
+      setStatus('ပိတ်ရက် — ' + (holiday.name || 'ဈေးကွက်ပိတ်'), 'warn');
+    } else {
+      setStatus('Live connected', 'ok');
     }
+  }
 
-    loadLive();
+  function clearAll() {
+    $('live-2d').textContent = '--';
+    $('live-set').textContent = '--';
+    $('live-val').textContent = '--';
+    $('updated-at').textContent = 'Updated: --';
+    SLOTS.forEach(function (s) { setSlot(s, null, ''); });
+  }
+
+  function loadLive() {
+    if (inFlight) return;
+    inFlight = true;
+
+    var controller = null;
+    var timeoutId = null;
+    try {
+      controller = new AbortController();
+      timeoutId = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+    } catch (e) { controller = null; }
+
+    var opts = { cache: 'no-store' };
+    if (controller) opts.signal = controller.signal;
+
+    fetch(API_URL, opts)
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        render(data);
+      })
+      .catch(function (err) {
+        clearAll();
+        setStatus('ချိတ်ဆက်မရပါ — ' + (err && err.message ? err.message : 'network error'), 'err');
+      })
+      .then(function () {
+        if (timeoutId) clearTimeout(timeoutId);
+        inFlight = false;
+      });
+  }
+
+  function setupTimer() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (autoRefresh) timer = setInterval(loadLive, REFRESH_MS);
+  }
+
+  $('refresh-btn').addEventListener('click', function () { loadLive(); });
+
+  $('auto-btn').addEventListener('click', function () {
+    autoRefresh = !autoRefresh;
+    var btn = $('auto-btn');
+    btn.textContent = autoRefresh ? 'Auto: ON' : 'Auto: OFF';
+    btn.className = autoRefresh ? 'on' : 'off';
     setupTimer();
-  </script>
+  });
+
+  loadLive();
+  setupTimer();
+})();
+</script>
 </body>
 </html>
