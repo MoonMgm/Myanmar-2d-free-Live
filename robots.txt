@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://moonmgm.github.io/Myanmar-2d-free-Live/sitemap.xml
